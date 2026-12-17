@@ -1,0 +1,10 @@
+# Dados brutos e derivados diários não são publicados: o código baixa tudo de novo.
+data/
+logs/
+pessoal/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Power BI: cache e configurações locais
+**/.pbi/

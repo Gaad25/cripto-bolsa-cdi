@@ -1,0 +1,33 @@
+{
+  "name": "Cripto, bolsa e CDI",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#a9a9a9",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17",
+    "#6a4ce2"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1b2430",
+  "tableAccent": "#257de0",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1b2430"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#5c5c5c"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 22,
+      "color": "#1f1f1f"
+    }
+  }
+}

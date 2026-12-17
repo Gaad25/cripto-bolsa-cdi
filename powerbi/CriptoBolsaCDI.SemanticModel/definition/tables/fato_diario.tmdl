@@ -1,0 +1,73 @@
+/// Uma linha por pregão e série. O índice vale 1 em 28/12/2017.
+table fato_diario
+	lineageTag: d8b71b96-5504-53ab-af98-be95b3a3af55
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 01a9d2cf-4700-57a8-a7c4-0578c5a8fa81
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Série
+		dataType: string
+		isHidden
+		lineageTag: a9cf97bb-15fb-5018-ae56-197dc60f2513
+		summarizeBy: none
+		sourceColumn: serie
+
+	column Índice
+		dataType: double
+		formatString: 0.0000
+		lineageTag: b9fc5f13-ea6a-5cf3-8857-1e47fac9bbec
+		summarizeBy: none
+		sourceColumn: indice
+
+	column Retorno
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 0a39f43c-6bab-58fc-98e3-e74deff3a677
+		summarizeBy: none
+		sourceColumn: retorno
+
+	column Excesso
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 01986a7e-9f4e-5fa0-a306-e449e21d1a70
+		summarizeBy: none
+		sourceColumn: excesso
+
+	column Drawdown
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 2bae37c6-abc2-57c7-b756-4bace3557959
+		summarizeBy: none
+		sourceColumn: drawdown
+
+	column 'Volatilidade 60d'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8e9f88d6-6fd8-559e-aa7d-6cdaa04a574e
+		summarizeBy: none
+		sourceColumn: vol_60d
+
+	partition fato_diario = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_fato_diario.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"data", type date},
+				        {"serie", type text},
+				        {"indice", type number},
+				        {"retorno", type number},
+				        {"excesso", type number},
+				        {"drawdown", type number},
+				        {"vol_60d", type number}
+				    })
+				in
+				    Tipos
+

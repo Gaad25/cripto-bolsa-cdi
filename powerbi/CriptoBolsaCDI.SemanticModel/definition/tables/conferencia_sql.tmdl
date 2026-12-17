@@ -1,0 +1,116 @@
+/// Métricas do período todo calculadas no SQL, para comparar com o DAX.
+table conferencia_sql
+	lineageTag: 8144cd15-b444-5c1d-b768-841f734f8e85
+
+	column Série
+		dataType: string
+		isHidden
+		lineageTag: 64aee8c0-baae-52b7-b280-53cd825aaef3
+		summarizeBy: none
+		sourceColumn: serie
+
+	column 'Retorno acumulado SQL'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 557d1f86-0a4e-5531-8bb7-978d2605d1ae
+		summarizeBy: none
+		sourceColumn: retorno_acumulado
+
+	column 'Retorno anualizado SQL'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 405e091b-0f1e-5e94-8e23-633b23890a76
+		summarizeBy: none
+		sourceColumn: retorno_anualizado
+
+	column 'Volatilidade SQL'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 88f01e12-5377-55aa-8581-305f421d4a26
+		summarizeBy: none
+		sourceColumn: vol_anualizada
+
+	column 'Sharpe SQL'
+		dataType: double
+		formatString: 0.00
+		lineageTag: f009720f-af09-5377-9acb-7b499017132c
+		summarizeBy: none
+		sourceColumn: sharpe
+
+	column 'Maior queda SQL'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 63e6c889-c664-5a94-88d1-737d0eccf314
+		summarizeBy: none
+		sourceColumn: drawdown_max
+
+	column Topo
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 433c144a-bebe-52f1-a897-92fdf221a608
+		summarizeBy: none
+		sourceColumn: data_topo
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fundo
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 23af0efc-9376-5d33-828c-72a725125e8d
+		summarizeBy: none
+		sourceColumn: data_fundo
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Recuperação
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8b7e0644-4271-59c1-b432-0117ceda2937
+		summarizeBy: none
+		sourceColumn: data_recuperacao
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Dias de queda'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 52be6160-4905-50cf-b5a6-5008fd708b20
+		summarizeBy: none
+		sourceColumn: dias_queda
+
+	column 'Dias até recuperar'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c621ccb4-fe56-507b-9755-26fd632eac30
+		summarizeBy: none
+		sourceColumn: dias_recuperacao
+
+	column '% janelas SQL'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 47d3fe7e-0b9e-5862-9d2e-730d48f81e08
+		summarizeBy: none
+		sourceColumn: pct_superou_cdi
+
+	partition conferencia_sql = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_conferencia.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"serie", type text},
+				        {"retorno_acumulado", type number},
+				        {"retorno_anualizado", type number},
+				        {"vol_anualizada", type number},
+				        {"sharpe", type number},
+				        {"drawdown_max", type number},
+				        {"data_topo", type date},
+				        {"data_fundo", type date},
+				        {"data_recuperacao", type date},
+				        {"dias_queda", Int64.Type},
+				        {"dias_recuperacao", Int64.Type},
+				        {"pct_superou_cdi", type number}
+				    })
+				in
+				    Tipos
+

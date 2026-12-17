@@ -1,0 +1,40 @@
+/// Correlação dos últimos 60 retornos diários, por par.
+table correlacao_movel
+	lineageTag: af4a1ece-0d30-5611-9b4b-5e93565e5982
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: c5ac0dee-951f-5fa7-8fe0-17fe2d43baf8
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Par
+		dataType: string
+		lineageTag: 72e63bd0-37eb-526a-bbad-dfcb773d398a
+		summarizeBy: none
+		sourceColumn: par
+
+	column Correlação
+		dataType: double
+		formatString: 0.00
+		lineageTag: afe286a3-2138-5ade-920b-51165fe4e7a3
+		summarizeBy: none
+		sourceColumn: correlacao
+
+	partition correlacao_movel = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_correlacao_movel.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"data", type date},
+				        {"par", type text},
+				        {"correlacao", type number}
+				    })
+				in
+				    Tipos
+

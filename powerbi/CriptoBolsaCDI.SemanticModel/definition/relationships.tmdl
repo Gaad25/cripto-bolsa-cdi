@@ -1,0 +1,28 @@
+relationship fato_diario_dim_data
+	fromColumn: fato_diario.Data
+	toColumn: dim_data.Data
+
+relationship janelas_12m_dim_data
+	fromColumn: janelas_12m.Data
+	toColumn: dim_data.Data
+
+relationship correlacao_movel_dim_data
+	fromColumn: correlacao_movel.Data
+	toColumn: dim_data.Data
+
+relationship fato_diario_dim_serie
+	fromColumn: fato_diario.Série
+	toColumn: dim_serie.Série
+
+relationship janelas_12m_dim_serie
+	fromColumn: janelas_12m.Série
+	toColumn: dim_serie.Série
+
+relationship conferencia_sql_dim_serie
+	fromColumn: conferencia_sql.Série
+	toColumn: dim_serie.Série
+
+relationship cambio_dim_serie
+	fromColumn: cambio.Série
+	toColumn: dim_serie.Série
+

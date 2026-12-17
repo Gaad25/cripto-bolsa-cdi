@@ -1,0 +1,38 @@
+/// Ativos e carteiras. A coluna Série é a chave.
+table dim_serie
+	lineageTag: 39271022-ed48-5031-a1ef-bf5047441b2c
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9e4e5a57-61ec-5711-8a00-fe06dd02c227
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column Série
+		dataType: string
+		lineageTag: 089d5c1d-db00-5231-92ac-4d8f837cd2c1
+		summarizeBy: none
+		sourceColumn: serie
+		sortByColumn: ordem
+
+	column Tipo
+		dataType: string
+		lineageTag: be25fdb0-bbb4-5a21-a20e-c38d1c7441cb
+		summarizeBy: none
+		sourceColumn: tipo
+
+	partition dim_serie = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_dim_serie.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"ordem", Int64.Type},
+				        {"serie", type text},
+				        {"tipo", type text}
+				    })
+				in
+				    Tipos
+

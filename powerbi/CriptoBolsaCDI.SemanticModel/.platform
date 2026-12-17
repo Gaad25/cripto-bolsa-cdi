@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CriptoBolsaCDI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "57b572e1-f81d-55a7-8b13-851bbdebd847"
+  }
+}

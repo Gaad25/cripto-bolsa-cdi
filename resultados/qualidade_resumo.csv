@@ -1,0 +1,13 @@
+verificacao,ocorrencias,primeira,ultima,tratamento
+Pregão sem Ibovespa,1,2020-11-20,2020-11-20,Pregão excluído para todos os ativos
+Pregão sem Bitcoin,0,,,
+Pregão sem Ethereum,0,,,
+Pregão sem PTAX,0,,,
+Pregão sem taxa CDI,0,,,
+Ibovespa fora do calendário B3,1,2017-12-29,2017-12-29,Preço ignorado
+PTAX publicada em dia sem CDI,0,,,
+CDI em dia sem PTAX,0,,,
+Dia corrido sem Bitcoin,0,,,
+Dia corrido sem Ethereum,0,,,
+Ibovespa repetido do pregão anterior,0,,,
+"Variação diária suspeita (Ibovespa 20%, cripto 50%)",0,,,

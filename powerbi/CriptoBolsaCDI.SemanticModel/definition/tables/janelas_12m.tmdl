@@ -1,0 +1,57 @@
+/// Uma linha por janela de 252 pregões e série, na data em que a janela termina.
+table janelas_12m
+	lineageTag: 84b336c6-0a67-59e0-8f1b-5730994b0a1f
+
+	column Data
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: a3558bfc-f073-5637-8a07-93598c375190
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Série
+		dataType: string
+		isHidden
+		lineageTag: fe216ca1-4659-5ac6-b89a-70adf1a27a95
+		summarizeBy: none
+		sourceColumn: serie
+
+	column 'Retorno 12m'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 97f4f618-f839-5569-ae8d-964191916767
+		summarizeBy: none
+		sourceColumn: retorno_12m
+
+	column 'CDI 12m'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 147bcf5f-6ef5-5163-812d-dc19383bd2d5
+		summarizeBy: none
+		sourceColumn: cdi_12m
+
+	column 'Superou o CDI'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37a5bfbc-6af9-5675-9469-241a65b83ec2
+		summarizeBy: none
+		sourceColumn: superou_cdi
+
+	partition janelas_12m = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_janelas.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"data", type date},
+				        {"serie", type text},
+				        {"retorno_12m", type number},
+				        {"cdi_12m", type number},
+				        {"superou_cdi", Int64.Type}
+				    })
+				in
+				    Tipos
+

@@ -1,0 +1,6 @@
+duckdb>=1.1
+pandas>=2.2
+requests>=2.31
+yfinance>=0.2.60
+exchange_calendars>=4.5
+pytest>=8

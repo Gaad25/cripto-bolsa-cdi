@@ -1,0 +1,42 @@
+/// Calendário de dias corridos, da data-base à data final.
+table dim_data
+	lineageTag: c69cb5a7-c9b3-533b-bf6c-32efbfe077f1
+	dataCategory: Time
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: d576bfce-b7f8-5df0-bd6b-1e38867599f6
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 04b5b44c-df6b-5f0b-8aad-f2a19931f42f
+		summarizeBy: none
+		sourceColumn: ano
+
+	column Mês
+		dataType: int64
+		formatString: 0
+		lineageTag: 891c2e9d-36f1-5db2-8cb7-a718fd5a10dd
+		summarizeBy: none
+		sourceColumn: mes
+
+	partition dim_data = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_dim_data.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"data", type date},
+				        {"ano", Int64.Type},
+				        {"mes", Int64.Type}
+				    })
+				in
+				    Tipos
+

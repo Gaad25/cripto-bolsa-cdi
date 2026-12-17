@@ -1,0 +1,6 @@
+/// Pasta com os arquivos .parquet gerados pelo rodar_tudo.bat. Mude se o projeto estiver em outro lugar.
+expression PastaDados = "E:\cripto-bolsa-cdi\data\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 60521f28-7857-5872-9f9c-1f0db1ada5a8
+
+	annotation PBI_ResultType = Text
+

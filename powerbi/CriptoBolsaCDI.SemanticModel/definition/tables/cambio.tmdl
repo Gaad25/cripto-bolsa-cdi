@@ -1,0 +1,53 @@
+/// Efeito do câmbio no período todo, calculado no SQL.
+table cambio
+	lineageTag: fb4dc7e9-0c79-5a62-a113-d6a02abb79dc
+
+	column Série
+		dataType: string
+		lineageTag: 2e85c6d7-c04e-5990-943a-a02b77aebcec
+		summarizeBy: none
+		sourceColumn: serie
+
+	column 'Retorno em US$'
+		dataType: double
+		formatString: 0%
+		lineageTag: 209db7e1-26a1-5ee2-bf4b-90d5302d903d
+		summarizeBy: none
+		sourceColumn: retorno_usd
+
+	column 'Variação do dólar'
+		dataType: double
+		formatString: 0%
+		lineageTag: a092f734-bf58-5bb9-9a55-3a77ca0488e2
+		summarizeBy: none
+		sourceColumn: variacao_dolar
+
+	column 'Retorno em R$'
+		dataType: double
+		formatString: 0%
+		lineageTag: 2c103c13-b130-5954-bfa2-c17d3fcaa916
+		summarizeBy: none
+		sourceColumn: retorno_brl
+
+	column 'Parcela do câmbio (log)'
+		dataType: double
+		formatString: 0%
+		lineageTag: 247c4c4f-b33c-5ac2-ab7c-f0169789d8f5
+		summarizeBy: none
+		sourceColumn: parcela_cambio_log
+
+	partition cambio = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_cambio.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"serie", type text},
+				        {"retorno_usd", type number},
+				        {"variacao_dolar", type number},
+				        {"retorno_brl", type number},
+				        {"parcela_cambio_log", type number}
+				    })
+				in
+				    Tipos
+

@@ -1,0 +1,251 @@
+/// Todas as medidas do relatório.
+table _Medidas
+	lineageTag: f45d016c-cd44-51bf-be16-b07041b4639a
+
+	/// Pregão que serve de base 1: o último antes do período filtrado. Sem filtro, é 28/12/2017. Sem isso, o retorno do primeiro dia do período sumiria.
+	measure 'Base do Período' =
+			VAR Inicio =
+			    CALCULATE ( MIN ( fato_diario[Data] ), ALLSELECTED ( dim_data ) )
+			VAR Anterior =
+			    CALCULATE (
+			        MAX ( fato_diario[Data] ),
+			        REMOVEFILTERS ( dim_data ),
+			        fato_diario[Data] < Inicio
+			    )
+			RETURN
+			    COALESCE ( Anterior, Inicio )
+		formatString: dd/mm/yyyy
+		displayFolder: 1. Retorno
+		lineageTag: e655cf31-6365-5697-9ff5-df01cc2d840c
+
+	/// Índice da série no último pregão do contexto. Só funciona com uma série por vez.
+	measure 'Índice Final' =
+			VAR Ultimo = MAX ( fato_diario[Data] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_serie[Série] ),
+			        CALCULATE ( MAX ( fato_diario[Índice] ), fato_diario[Data] = Ultimo )
+			    )
+		formatString: 0.0000
+		displayFolder: 1. Retorno
+		lineageTag: 88d4eb60-83de-5198-9241-f5f15789de26
+
+	/// Índice da série na base do período.
+	measure 'Índice Inicial' =
+			VAR Base = [Base do Período]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_serie[Série] ),
+			        CALCULATE (
+			            MAX ( fato_diario[Índice] ),
+			            REMOVEFILTERS ( dim_data ),
+			            fato_diario[Data] = Base
+			        )
+			    )
+		formatString: 0.0000
+		displayFolder: 1. Retorno
+		lineageTag: ba1c632c-78ca-5e1c-818f-7a7e0bcd35e8
+
+	/// Quanto a série rendeu entre a base e o fim do período, em reais.
+	measure 'Retorno Acumulado' =
+			VAR Fim = [Índice Final]
+			RETURN
+			    IF ( NOT ISBLANK ( Fim ), DIVIDE ( Fim, [Índice Inicial] ) - 1 )
+		formatString: 0.0%
+		displayFolder: 1. Retorno
+		lineageTag: 0caacd60-8940-5c31-be41-0e9d3fdfe124
+
+	/// Retornos diários no período. É o expoente da anualização.
+	measure 'Pregões' = COUNT ( fato_diario[Retorno] )
+		formatString: #,0
+		displayFolder: 1. Retorno
+		lineageTag: 69de29ec-713d-538e-8c86-73137e87f658
+
+	/// Retorno acumulado convertido para ano de 252 pregões, com juros compostos. Em períodos menores que um ano o número exagera: prefira o acumulado.
+	measure 'Retorno Anualizado' =
+			VAR Fator = 1 + [Retorno Acumulado]
+			VAR Dias = [Pregões]
+			RETURN
+			    IF ( Dias > 0, POWER ( Fator, 252 / Dias ) - 1 )
+		formatString: 0.0%
+		displayFolder: 1. Retorno
+		lineageTag: ef427694-aa76-539d-9de9-45c972268634
+
+	/// Quanto valeriam R$ 100 aplicados na base do período. Sem custos nem impostos.
+	measure 'Valor de R$ 100' =
+			VAR Fim = [Índice Final]
+			RETURN
+			    IF ( NOT ISBLANK ( Fim ), 100 * DIVIDE ( Fim, [Índice Inicial] ) )
+		formatString: "R$ "#,0.00
+		displayFolder: 1. Retorno
+		lineageTag: e5eca2df-cd8a-52e6-a935-bd55ea06ca8f
+
+	/// Desvio-padrão amostral dos retornos diários, anualizado pela raiz de 252.
+	measure 'Volatilidade' = STDEV.S ( fato_diario[Retorno] ) * SQRT ( 252 )
+		formatString: 0.0%
+		displayFolder: 2. Risco
+		lineageTag: 005f4a70-7685-5ab1-b070-4693850240eb
+
+	/// Volatilidade dos 60 pregões que terminam na data. Em branco nos primeiros 59. Calculada no SQL.
+	measure 'Volatilidade Móvel 60d' =
+			IF (
+			    HASONEVALUE ( dim_serie[Série] ),
+			    MAX ( fato_diario[Volatilidade 60d] )
+			)
+		formatString: 0.0%
+		displayFolder: 2. Risco
+		lineageTag: c145a9af-61e3-53ea-8602-c3fc41d9690b
+
+	/// Distância até o maior valor já atingido desde 28/12/2017. O topo não recomeça quando o período é filtrado.
+	measure 'Queda desde o Topo' =
+			IF (
+			    HASONEVALUE ( dim_serie[Série] ),
+			    MIN ( fato_diario[Drawdown] )
+			)
+		formatString: 0.0%
+		displayFolder: 2. Risco
+		lineageTag: edf2a4f5-61a0-5ac8-ad68-1d4d175ab9cd
+
+	/// Pior queda desde o topo entre os pregões do período. O topo pode ser anterior ao período filtrado.
+	measure 'Maior Queda' = MIN ( fato_diario[Drawdown] )
+		formatString: 0.0%
+		displayFolder: 2. Risco
+		lineageTag: cd085a68-cc67-5ec6-9961-af7a54948efc
+
+	/// Média do excesso diário sobre o CDI dividida pelo desvio desse excesso, anualizada pela raiz de 252. Fica em branco para o CDI, que não tem excesso sobre ele mesmo.
+	measure 'Sharpe' =
+			VAR Desvio = STDEV.S ( fato_diario[Excesso] )
+			RETURN
+			    IF ( Desvio > 1E-9, DIVIDE ( AVERAGE ( fato_diario[Excesso] ), Desvio ) * SQRT ( 252 ) )
+		formatString: 0.00
+		displayFolder: 2. Risco
+		lineageTag: 796c6f52-07a6-5f8a-b7bf-130baafec623
+
+	/// Parcela das janelas de 252 pregões em que a série rendeu mais que o CDI. As janelas se sobrepõem, então não são observações independentes. O filtro de datas vale para o fim da janela.
+	measure '% Janelas acima do CDI' = DIVIDE ( SUM ( janelas_12m[Superou o CDI] ), COUNTROWS ( janelas_12m ) )
+		formatString: 0.0%
+		displayFolder: 3. Comparação com o CDI
+		lineageTag: 8d2f035e-a03e-52be-ac45-8f04d70d8a5a
+
+	/// Correlação dos 60 retornos diários que terminam na data. Precisa de um par por vez.
+	measure 'Correlação Móvel 60d' =
+			IF (
+			    HASONEVALUE ( correlacao_movel[Par] ),
+			    MAX ( correlacao_movel[Correlação] )
+			)
+		formatString: 0.00
+		displayFolder: 4. Correlação
+		lineageTag: 9cf0043b-934c-5936-8c5f-4bedb079f18e
+
+	/// Retorno anualizado do CDI no período.
+	measure 'Retorno a.a. CDI' = CALCULATE ( [Retorno Anualizado], dim_serie[Série] = "CDI" )
+		formatString: 0.0%
+		displayFolder: 5. Cartões
+		lineageTag: 9894b252-ad54-5fb9-acd0-95748e7b0368
+
+	/// Retorno anualizado do Ibovespa no período.
+	measure 'Retorno a.a. Ibovespa' = CALCULATE ( [Retorno Anualizado], dim_serie[Série] = "Ibovespa" )
+		formatString: 0.0%
+		displayFolder: 5. Cartões
+		lineageTag: 9c1f8c3d-e9dd-5a67-9bb0-51b1d4104001
+
+	/// Retorno anualizado do Bitcoin em reais no período.
+	measure 'Retorno a.a. Bitcoin' = CALCULATE ( [Retorno Anualizado], dim_serie[Série] = "Bitcoin" )
+		formatString: 0.0%
+		displayFolder: 5. Cartões
+		lineageTag: 277d7168-97fd-5198-955e-05d621f76b12
+
+	/// Retorno anualizado do Ethereum em reais no período.
+	measure 'Retorno a.a. Ethereum' = CALCULATE ( [Retorno Anualizado], dim_serie[Série] = "Ethereum" )
+		formatString: 0.0%
+		displayFolder: 5. Cartões
+		lineageTag: 0c277a7f-29d8-5db3-acaa-2e4d0251fe95
+
+	/// Volatilidade e maior queda do CDI no período, em texto, para o rodapé do cartão.
+	measure 'Detalhe CDI' =
+			CALCULATE (
+			    "Volatilidade " & FORMAT ( [Volatilidade], "0.0%" )
+			        & "   |   Maior queda " & FORMAT ( [Maior Queda], "0.0%" ),
+			    dim_serie[Série] = "CDI"
+			)
+		displayFolder: 5. Cartões
+		lineageTag: e2b5a3c7-41e1-544a-94e5-0fc957662919
+
+	/// Volatilidade e maior queda do Ibovespa no período, em texto, para o rodapé do cartão.
+	measure 'Detalhe Ibovespa' =
+			CALCULATE (
+			    "Volatilidade " & FORMAT ( [Volatilidade], "0.0%" )
+			        & "   |   Maior queda " & FORMAT ( [Maior Queda], "0.0%" ),
+			    dim_serie[Série] = "Ibovespa"
+			)
+		displayFolder: 5. Cartões
+		lineageTag: 18ae83db-c7f1-5edc-88d1-66bf948cb9d9
+
+	/// Volatilidade e maior queda do Bitcoin no período, em texto, para o rodapé do cartão.
+	measure 'Detalhe Bitcoin' =
+			CALCULATE (
+			    "Volatilidade " & FORMAT ( [Volatilidade], "0.0%" )
+			        & "   |   Maior queda " & FORMAT ( [Maior Queda], "0.0%" ),
+			    dim_serie[Série] = "Bitcoin"
+			)
+		displayFolder: 5. Cartões
+		lineageTag: 05350240-4663-59df-949f-260368dc1305
+
+	/// Volatilidade e maior queda do Ethereum no período, em texto, para o rodapé do cartão.
+	measure 'Detalhe Ethereum' =
+			CALCULATE (
+			    "Volatilidade " & FORMAT ( [Volatilidade], "0.0%" )
+			        & "   |   Maior queda " & FORMAT ( [Maior Queda], "0.0%" ),
+			    dim_serie[Série] = "Ethereum"
+			)
+		displayFolder: 5. Cartões
+		lineageTag: 12994248-8cb1-5cfa-ba55-25384e388a76
+
+	/// Maior diferença absoluta entre o DAX e o SQL, entre todas as séries e seis métricas. Só vale sem filtro de datas.
+	measure 'Diferença para o SQL' =
+			MAXX (
+			    ALL ( dim_serie[Série], dim_serie[ordem] ),
+			    VAR Acumulado = ABS ( [Retorno Acumulado] - CALCULATE ( MAX ( conferencia_sql[Retorno acumulado SQL] ) ) )
+			    VAR Anualizado = ABS ( [Retorno Anualizado] - CALCULATE ( MAX ( conferencia_sql[Retorno anualizado SQL] ) ) )
+			    VAR Vol = ABS ( [Volatilidade] - CALCULATE ( MAX ( conferencia_sql[Volatilidade SQL] ) ) )
+			    VAR Queda = ABS ( [Maior Queda] - CALCULATE ( MAX ( conferencia_sql[Maior queda SQL] ) ) )
+			    VAR IndiceSharpe = ABS ( [Sharpe] - CALCULATE ( MAX ( conferencia_sql[Sharpe SQL] ) ) )
+			    VAR Janelas = ABS ( [% Janelas acima do CDI] - CALCULATE ( MAX ( conferencia_sql[% janelas SQL] ) ) )
+			    RETURN
+			        MAX ( MAX ( MAX ( Acumulado, Anualizado ), MAX ( Vol, Queda ) ), MAX ( IndiceSharpe, Janelas ) )
+			)
+		formatString: 0.0E+00
+		displayFolder: 6. Conferência
+		lineageTag: 3b812b3d-a8c9-5a59-b348-9c85cd5c9b82
+
+	/// Mostra se as medidas do painel batem com o SQL, com tolerância de 0,000001.
+	measure 'Conferência com o SQL' =
+			VAR Filtrado =
+			    COUNTROWS ( ALLSELECTED ( dim_data ) ) < COUNTROWS ( ALL ( dim_data ) )
+			VAR SemDados = ISEMPTY ( ALL ( fato_diario ) ) || ISEMPTY ( ALL ( conferencia_sql ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        SemDados, "Conferência: sem dados, atualize",
+			        Filtrado, "Conferência: limpe o filtro de datas",
+			        [Diferença para o SQL] < 0.000001, "Conferência: Painel = SQL",
+			        "Conferência: DIVERGÊNCIA"
+			    )
+		displayFolder: 6. Conferência
+		lineageTag: 8a2287d7-7eda-5cca-bb30-10b785c78623
+
+	column vazio
+		dataType: string
+		isHidden
+		lineageTag: b5b8728b-8b73-5166-87c7-0de7f988b7dc
+		summarizeBy: none
+		sourceColumn: vazio
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [vazio = text], {})
+				in
+				    Fonte
+

@@ -1,0 +1,63 @@
+/// Correlação por período, calculada no SQL. Não reage ao filtro de datas.
+table correlacao_periodos
+	lineageTag: 7f634ec7-200a-56f5-91b1-fb95bbc05c69
+
+	column ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1940a5ed-3e43-5ffe-b797-962abfb84a1b
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column Período
+		dataType: string
+		lineageTag: a3b694d4-42fc-5e36-a766-7479b422f15d
+		summarizeBy: none
+		sourceColumn: periodo
+		sortByColumn: ordem
+
+	column Observações
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0b45298b-624a-524e-be07-fc4549de4d0b
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	column 'Ibovespa x Bitcoin'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6ebabf95-1a6b-5db4-a941-a38f366298fd
+		summarizeBy: none
+		sourceColumn: ibovespa_bitcoin
+
+	column 'Ibovespa x Ethereum'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8e32c9a0-90f0-5fea-9b08-6818b22d2d95
+		summarizeBy: none
+		sourceColumn: ibovespa_ethereum
+
+	column 'Bitcoin x Ethereum'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 7dae3022-e697-5967-9e0f-edd29e315182
+		summarizeBy: none
+		sourceColumn: bitcoin_ethereum
+
+	partition correlacao_periodos = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document(File.Contents(PastaDados & "\pbi_correlacao.parquet")),
+				    Tipos = Table.TransformColumnTypes(Fonte, {
+				        {"ordem", Int64.Type},
+				        {"periodo", type text},
+				        {"observacoes", Int64.Type},
+				        {"ibovespa_bitcoin", type number},
+				        {"ibovespa_ethereum", type number},
+				        {"bitcoin_ethereum", type number}
+				    })
+				in
+				    Tipos
+

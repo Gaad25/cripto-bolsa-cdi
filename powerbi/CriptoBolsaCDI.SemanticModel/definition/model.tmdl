@@ -1,0 +1,24 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["dim_data", "dim_serie", "fato_diario", "janelas_12m", "correlacao_movel", "correlacao_periodos", "cambio", "conferencia_sql", "_Medidas", "PastaDados"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_data
+ref table dim_serie
+ref table fato_diario
+ref table janelas_12m
+ref table correlacao_movel
+ref table correlacao_periodos
+ref table cambio
+ref table conferencia_sql
+ref table _Medidas
+
